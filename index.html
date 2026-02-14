@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ChatCore — Твое общение</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="auth-screen" class="modal">
+    <div class="modal-content">
+        <h2>Вход в ChatCore</h2>
+        <input type="email" id="email" placeholder="Твоя почта">
+        <input type="password" id="password" placeholder="Пароль">
+        <button onclick="register()">Регистрация</button>
+        <button onclick="login()">Войти</button>
+    </div>
+</div>
+    <header>
+        <h1>ChatCore</h1>
+    </header>
+    
+    <div class="container">
+        <!-- Лента постов -->
+        <section id="posts">
+            <div class="create-post">
+                <input type="text" id="postInput" placeholder="Что нового?">
+                <button onclick="addPost()">Опубликовать</button>
+            </div>
+            <div id="postsList"></div>
+        </section>
+
+        <!-- Чат -->
+        <section id="chat">
+            <div id="messages"></div>
+            <div class="chat-input">
+                <input type="text" id="msgInput" placeholder="Напишите сообщение...">
+                <button onclick="sendMsg()">Отправить</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Подключаем Firebase -->
+<script type="module">
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged } 
+from "https://www.gstatic.com";
+
+const auth = getAuth(app);
+let currentUser = null;
+
+// Регистрация
+window.register = () => {
+    const email = document.getElementById('email').value;
+    const pass = document.getElementById('password').value;
+    createUserWithEmailAndPassword(auth, email, pass).catch(err => alert(err.message));
+};
+
+// Вход
+window.login = () => {
+    const email = document.getElementById('email').value;
+    const pass = document.getElementById('password').value;
+    signInWithEmailAndPassword(auth, email, pass).catch(err => alert(err.message));
+};
+
+// Следим за тем, вошел ли пользователь
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        currentUser = user;
+        document.getElementById('auth-screen').style.display = 'none'; // Скрываем окно входа
+    }
+});
+
+// Обнови функцию отправки (чтобы видеть КТО пишет)
+window.sendMsg = function() {
+    const input = document.getElementById('msgInput');
+    if (input.value && currentUser) {
+        push(messagesRef, {
+            text: input.value,
+            author: currentUser.email, // Записываем почту автора
+            time: Date.now()
+        });
+        input.value = '';
+    }
+};
+
+// Обнови отображение сообщений
+onChildAdded(messagesRef, (data) => {
+    const msg = document.createElement('div');
+    msg.className = 'message';
+    msg.innerHTML = `<b>${data.val().author}:</b> ${data.val().text}`;
+    document.getElementById('messages').appendChild(msg);
+});
+  import { initializeApp } from "https://www.gstatic.com";
+  import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com";
+
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyA28lXf8-DOu7dCkCZsJmxA9f-W96E0-hY",
+  authDomain: "chatcore-f4b30.firebaseapp.com",
+  projectId: "chatcore-f4b30",
+  storageBucket: "chatcore-f4b30.firebasestorage.app",
+  messagingSenderId: "542250430528",
+  appId: "1:542250430528:web:1f6b693f028f5858426fa5"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+  const messagesRef = ref(db, 'messages');
+
+  // Функция отправки
+  window.sendMsg = function() {
+    const input = document.getElementById('msgInput');
+    if (input.value) {
+      push(messagesRef, {
+        text: input.value,
+        time: Date.now()
+      });
+      input.value = '';
+    }
+  };
+
+  // Слушаем появление новых сообщений в реальном времени
+  onChildAdded(messagesRef, (data) => {
+    const msg = document.createElement('div');
+    msg.className = 'message';
+    msg.innerText = data.val().text;
+    document.getElementById('messages').appendChild(msg);
+  });
+</script>
+
+    <script src="script.js"></script>
+</body>
+</html>

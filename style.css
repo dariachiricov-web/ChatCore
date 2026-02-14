@@ -1,0 +1,56 @@
+body {
+    background-color: #fff5e6; /* Очень светло-оранжевый */
+    font-family: sans-serif;
+    margin: 0;
+}
+
+header {
+    background-color: #ffb3ba; /* Пастельный розово-красный */
+    padding: 15px;
+    text-align: center;
+    color: white;
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+}
+
+#posts, #chat {
+    background: #ffdfba; /* Пастельный оранжевый */
+    flex: 1;
+    border-radius: 15px;
+    padding: 15px;
+    height: 80vh;
+    overflow-y: auto;
+}
+
+button {
+    background-color: #ffffba; /* Пастельный желтый */
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.post, .message {
+    background: white;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+}
+
+.modal {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 179, 186, 0.9); /* Твой пастельный красный */
+    display: flex; justify-content: center; align-items: center;
+    z-index: 100;
+}
+.modal-content {
+    background: white; padding: 30px; border-radius: 20px; text-align: center;
+}
+.modal-content input {
+    display: block; margin: 10px auto; padding: 10px; border-radius: 8px; border: 1px solid #ffdfba;
+}
